@@ -226,8 +226,8 @@ export async function generatePdfFromHTML(htmlContent) {
 
         const page = await browser.newPage();
 
-        console.log("HTML length:", htmlContent.length);
-        console.log("HTML preview:", htmlContent.substring(0, 300));
+        // console.log("HTML length:", htmlContent.length);
+        // console.log("HTML preview:", htmlContent.substring(0, 300));
 
          await page.setContent(htmlContent, {
             waitUntil: "domcontentloaded",
