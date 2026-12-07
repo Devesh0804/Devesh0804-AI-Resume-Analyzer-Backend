@@ -211,13 +211,13 @@ async function generateInterviewReport({
 }
 
 
-
 export async function generatePdfFromHTML(htmlContent) {
     let browser;
 
     try {
         browser = await puppeteer.launch({
             headless: true,
+            executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
             args: [
                 "--no-sandbox",
                 "--disable-setuid-sandbox"
