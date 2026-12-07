@@ -6,10 +6,12 @@ import connectDB from './src/DBConnect/dbConfig.js'
 
 
 dotenv.config()
-connectDB()
-
-
-
-app.listen(3000,()=>{
-    console.log("server started successfully")
+// ADDED: Start listening only after the database is ready; fail startup with a clear log otherwise.
+connectDB().then(() => {
+    app.listen(3000,()=>{
+        console.log("server started successfully")
+    })
+}).catch((error) => {
+    console.error(error.message)
+    process.exit(1)
 })

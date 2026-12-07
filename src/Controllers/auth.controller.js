@@ -47,8 +47,11 @@ export const registerUserController = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({ message: "Internal server error", error })
-        console.log(error);
+        // ADDED: Give duplicate registration and database failures actionable, safe messages.
+        console.error("Registration failed:", error.message)
+        if (error.code === 11000) return res.status(409).json({ message: "That username or email is already registered. Please use another." })
+        if (error.name === "ValidationError") return res.status(400).json({ message: "Please check the registration details and try again." })
+        return res.status(500).json({ message: "Registration could not be completed. Please try again later." })
 
     }
 }
@@ -63,18 +66,20 @@ export const loginUserController = async (req, res) => {
                 message: "Please Provide username,email,password"
             })
         }
+        // ADDED: This login form uses email; validate its submitted credentials explicitly.
+        if (!email || !password) return res.status(400).json({ message: "Please enter your email and password." })
 
         const user = await userModel.findOne({
             $or: [{ username }, { email }]
         })
         if (!user) {
-            return res.status(404).json({ message: "user does not exist" })
+            return res.status(401).json({ message: "No account was found for that email. Check it or register first." })
         }
 
         const isPassValid = await bcrypt.compare(password, user.password)
 
         if (!isPassValid) {
-            return res.status(400).json({ message: "invalid password" })
+            return res.status(401).json({ message: "The password is incorrect. Please try again." })
         }
 
         const token = jwt.sign({ id: user._id, username: user.username, email: user.email },
@@ -92,8 +97,9 @@ export const loginUserController = async (req, res) => {
             }
         })
     } catch (error) {
-        res.status(500).json({ message: "Internal server error", error })
-        console.log(error);
+        // ADDED: Avoid exposing authentication internals while explaining recoverable failures.
+        console.error("Login failed:", error.message)
+        res.status(500).json({ message: "Login could not be completed. Please try again later." })
     }
 }
 
@@ -113,9 +119,10 @@ export const logoutUserController = async (req, res) => {
             message: "User logged out successfully"
         })
     } catch (error) {
+        // ADDED: Keep logout failures safe and understandable to the client.
+        console.error("Logout failed:", error.message)
         res.status(500).json({
-            message: "user logging out failed",
-            error
+            message: "Logout could not be completed. Please try again."
         })
         console.log(error);
 
@@ -134,8 +141,9 @@ export const Getuser = async (req, res) => {
         res.status(201).json({message : "user found successfully" , user})
 
     } catch (error) {
-        res.status(500).json({message :"Internal server error", error})
-        console.log(error);
+        // ADDED: Report database lookup failures without returning database details.
+        console.error("User lookup failed:", error.message)
+        res.status(500).json({message :"Your account information could not be loaded. Please try again."})
         
     }
 }
