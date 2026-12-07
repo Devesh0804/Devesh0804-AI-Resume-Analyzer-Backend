@@ -86,8 +86,13 @@ export const loginUserController = async (req, res) => {
             process.env.JWT_SECRET,
             { expiresIn: "1d" }
         )
-     
-        res.cookie("token", token)
+
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            maxAge: 24 * 60 * 60 * 1000
+        });
         res.status(200).json({
             message: "User logged in successfully",
             user: {
@@ -132,18 +137,18 @@ export const logoutUserController = async (req, res) => {
 
 export const Getuser = async (req, res) => {
     try {
-        
+
 
         const user = await userModel.findById(req.user.id).select("-password")
-        
-        
 
-        res.status(201).json({message : "user found successfully" , user})
+
+
+        res.status(201).json({ message: "user found successfully", user })
 
     } catch (error) {
         // ADDED: Report database lookup failures without returning database details.
         console.error("User lookup failed:", error.message)
-        res.status(500).json({message :"Your account information could not be loaded. Please try again."})
-        
+        res.status(500).json({ message: "Your account information could not be loaded. Please try again." })
+
     }
 }

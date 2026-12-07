@@ -13,11 +13,15 @@ const app = express()
 // Middlewares
 app.use(express.json())
 app.use(express.urlencoded({extended:true}))
-app.use(cookieParser())
 app.use(cors({
-    origin : "https://ai-resume-analyze-frontend.vercel.app",  /*http://localhost:5173  https://ai-resume-analyze-frontend.vercel.app"*/
-    credentials:true
-}))
+    origin: [
+        "http://localhost:5173",
+        "https://ai-resume-analyze-frontend.vercel.app"
+    ],
+    credentials: true
+}));
+
+app.use(cookieParser())
 
 
 
