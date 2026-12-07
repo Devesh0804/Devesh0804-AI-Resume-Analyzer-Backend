@@ -226,8 +226,12 @@ export async function generatePdfFromHTML(htmlContent) {
 
         const page = await browser.newPage();
 
-        await page.setContent(htmlContent, {
-            waitUntil: "networkidle0"
+        console.log("HTML length:", htmlContent.length);
+        console.log("HTML preview:", htmlContent.substring(0, 300));
+
+         await page.setContent(htmlContent, {
+            waitUntil: "domcontentloaded",
+            timeout: 60000
         });
 
         const pdfBuffer = await page.pdf({
