@@ -150,6 +150,6 @@ export const generateResumePdfController = async (req, res) => {
         if (error.name === "MongoServerError" || error.name === "MongooseError") {
             return res.status(503).json({ message: "The report could not be read from the database. Please try again." })
         }
-        return res.status(500).json({ message: "The resume PDF could not be created right now. Please try again." })
+        return res.status(500).json({ message: "The resume PDF could not be created right now. Please try again." ,error})
     }
 }
